@@ -1,0 +1,13 @@
+# Base environment for Oxford-IIIT Pet, U-Net, and experiment plots.
+
+# For a local NVIDIA GPU, install the matching CUDA builds of torch and
+# torchvision first using https://pytorch.org/get-started/locally/.
+torch>=2.5
+torchvision>=0.20
+numpy>=1.26
+Pillow>=10
+matplotlib>=3.8
+
+# DINOv2 ViT-S/14 is loaded via PyTorch Hub when that experiment is run.
+# The notebook installs SAM ViT-B from a pinned GitHub revision.
+# The dataset and model checkpoints are downloaded separately from pip.
