@@ -1,0 +1,56 @@
+x-notebook: &notebook
+  init: true
+  user: "${LOW_LABEL_UID:-1000}:${LOW_LABEL_GID:-1000}"
+  working_dir: /workspace
+  volumes:
+    - .:/workspace
+  environment: &notebook-env
+    JUPYTER_CONFIG_DIR: /tmp/low-label-jupyter/config
+    JUPYTER_DATA_DIR: /tmp/low-label-jupyter/data
+    JUPYTER_RUNTIME_DIR: /tmp/low-label-jupyter/runtime
+    IPYTHONDIR: /tmp/low-label-jupyter/ipython
+    MPLCONFIGDIR: /tmp/low-label-jupyter/matplotlib
+    LOW_LABEL_OUTPUT_ROOT: experiment_outputs/docker
+    LOW_LABEL_BOUNDARY_PROFILE: pilot
+  command:
+    - jupyter
+    - lab
+    - --no-browser
+    - --ServerApp.ip=0.0.0.0
+    - --ServerApp.port=8888
+    - --ServerApp.port_retries=0
+    - --ServerApp.root_dir=/workspace
+    - --ServerApp.allow_root=True
+  healthcheck:
+    test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8888/login', timeout=2).close()"]
+    interval: 3s
+    timeout: 3s
+    retries: 20
+
+services:
+  notebook:
+    <<: *notebook
+    build: .
+    ports:
+      - "127.0.0.1:${LOW_LABEL_PORT:-8888}:8888"
+
+  notebook-gpu:
+    <<: *notebook
+    profiles: [gpu]
+    build:
+      context: .
+      args:
+        PYTORCH_CHANNEL: cu126
+    ports:
+      - "127.0.0.1:${LOW_LABEL_GPU_PORT:-8889}:8888"
+    environment:
+      <<: *notebook-env
+      LOW_LABEL_NUM_WORKERS: "${LOW_LABEL_NUM_WORKERS:-4}"
+    shm_size: "${LOW_LABEL_GPU_SHM:-2gb}"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

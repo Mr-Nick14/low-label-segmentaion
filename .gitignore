@@ -6,3 +6,10 @@ data/
 experiment_outputs/
 pretrained_weights/
 archive/
+.env
+*.pt
+*.pth
+*.ckpt
+/deliverables/
+/library-read-*/
+/presentation/
